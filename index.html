@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peningkatan Kualitas Foto</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #ffffff;
+            min-height: 100vh;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            flex: 1;
+            background-color: #ffffff;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        p {
+            color: #4a5568;
+            font-size: 1.3rem;
+            max-width: 900px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-bottom: 40px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            width: 100%;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .url-input, .file-input {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .url-input label, .file-input label {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1.1rem;
+        }
+
+        .url-input input, .file-input input {
+            padding: 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            background-color: #ffffff;
+            width: 100%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .url-input input:focus, .file-input input:focus {
+            background-color: #ffffff;
+            outline: none;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .process-btn {
+            padding: 20px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .process-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.4);
+        }
+
+        .process-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 50px;
+            flex: 1;
+        }
+
+        .result-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #2d3748;
+            font-size: 2.2rem;
+            font-weight: 600;
+        }
+
+        .comparison {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            height: calc(100vh - 300px);
+        }
+
+        .image-container {
+            flex: 1;
+            min-width: 400px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .image-container h3 {
+            margin-bottom: 20px;
+            color: #2d3748;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .image-box {
+            border-radius: 15px;
+            overflow: hidden;
+            background-color: #f8f9fa;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .image-box img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 10px;
+            object-fit: contain;
+        }
+
+        .download-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(72, 187, 120, 0.4);
+        }
+
+        .download-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .spinner {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #667eea;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            font-size: 1.3rem;
+            color: #4a5568;
+        }
+
+        .error-message {
+            display: none;
+            background-color: #fed7d7;
+            color: #c53030;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+            text-align: center;
+            font-size: 1.2rem;
+            border-left: 4px solid #c53030;
+        }
+
+        .success-message {
+            display: none;
+            background-color: #c6f6d5;
+            color: #2d5016;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+            text-align: center;
+            font-size: 1.2rem;
+            border-left: 4px solid #38a169;
+        }
+
+        .url-display {
+            display: none;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: #4a5568;
+            font-size: 1rem;
+            background-color: #f8f9fa;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            p {
+                font-size: 1.1rem;
+            }
+            
+            .input-section {
+                padding: 20px;
+            }
+            
+            .comparison {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .image-container {
+                min-width: 100%;
+            }
+            
+            .process-btn {
+                padding: 15px 25px;
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            p {
+                font-size: 1rem;
+            }
+            
+            .url-input input, .file-input input {
+                padding: 15px;
+                font-size: 1rem;
+            }
+            
+            .input-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Peningkatan Kualitas Foto</h1>
+            <p>Unggah gambar atau masukkan URL gambar untuk memulai.</p>
+        </header>
+
+        <div class="input-section">
+            <div class="file-input">
+                <label for="fileInput"><i class="fas fa-upload"></i> Unggah Gambar</label>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+            <div class="url-input">
+                <label for="imageUrl"><i class="fas fa-link"></i> Atau Masukkan URL Gambar</label>
+                <input type="text" id="imageUrl" placeholder="https://xxxx/xxxx">
+            </div>
+
+            <button id="processBtn" class="process-btn">
+                <span>Tingkatkan Kualitas</span>
+                <i class="fas fa-magic"></i>
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Sedang meningkatkan kualitas gambar...</p>
+        </div>
+
+        <div class="error-message" id="errorMessage">
+            <p id="errorText"></p>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <p><i class="fas fa-check-circle"></i> Gambar berhasil ditingkatkan!</p>
+            <div class="url-display" id="enhancedUrl"></div>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <h2 class="result-title">Hasil Peningkatan Kualitas</h2>
+            <div class="comparison">
+                <div class="image-container">
+                    <h3><i class="fas fa-image"></i> Gambar Asli</h3>
+                    <div class="image-box">
+                        <img id="originalImage" src="" alt="Gambar Asli">
+                    </div>
+                </div>
+                <div class="image-container">
+                    <h3><i class="fas fa-image"></i> Gambar Ditingkatkan</h3>
+                    <div class="image-box">
+                        <img id="enhancedImage" src="" alt="Gambar Ditingkatkan">
+                    </div>
+                    <button id="downloadBtn" class="download-btn">
+                        <i class="fas fa-download"></i> Unduh Gambar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p><i class="fas fa-camera"></i> Peningkatan Kualitas Foto | HanzXploit</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const imageUrl = document.getElementById('imageUrl');
+            const processBtn = document.getElementById('processBtn');
+            const loading = document.getElementById('loading');
+            const resultSection = document.getElementById('resultSection');
+            const originalImage = document.getElementById('originalImage');
+            const enhancedImage = document.getElementById('enhancedImage');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            const successMessage = document.getElementById('successMessage');
+            const enhancedUrl = document.getElementById('enhancedUrl');
+
+            let enhancedImageUrl = '';
+            let enhancedImageBlob = null;
+            let originalFileName = '';
+
+            fileInput.addEventListener('change', function() {
+                if (fileInput.files[0]) {
+                    originalFileName = fileInput.files[0].name;
+                    imageUrl.value = '';
+                }
+            });
+
+            imageUrl.addEventListener('input', function() {
+                if (imageUrl.value.trim()) {
+                    originalFileName = '';
+                    fileInput.value = '';
+                }
+            });
+
+            async function upload(f) {
+                const fd = new FormData(); 
+                fd.append('files', f, f.name);
+                const r = await fetch('https://cdn.yupra.my.id/upload', {
+                    method: 'POST', 
+                    body: fd, 
+                    headers: {
+                        'User-Agent': 'Mozilla/5.0'
+                    }
+                });
+                const j = await r.json(); 
+                if (j.success && j.files?.[0]) {
+                    return 'https://cdn.yupra.my.id' + j.files[0].url; 
+                }
+                throw new Error('Upload gagal');
+            }
+
+            processBtn.addEventListener('click', function() {
+                if (!fileInput.files[0] && !imageUrl.value.trim()) {
+                    showError('Silakan pilih file gambar atau masukkan URL gambar.');
+                    return;
+                }
+
+                processImage();
+            });
+
+            imageUrl.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    processImage();
+                }
+            });
+
+            downloadBtn.addEventListener('click', function() {
+                if (enhancedImageBlob) {
+                    downloadImage(enhancedImageBlob);
+                } else if (enhancedImageUrl) {
+                    downloadImageFromUrl(enhancedImageUrl);
+                } else {
+                    showError('Tidak ada gambar yang tersedia untuk diunduh.');
+                }
+            });
+
+            async function processImage() {
+                loading.style.display = 'block';
+                errorMessage.style.display = 'none';
+                successMessage.style.display = 'none';
+                processBtn.disabled = true;
+                downloadBtn.disabled = true;
+                
+                try {
+                    let imageUrlToProcess = '';
+                    
+                    if (fileInput.files[0]) {
+                        imageUrlToProcess = await upload(fileInput.files[0]);
+                    } else {
+                        imageUrlToProcess = imageUrl.value.trim();
+                    }
+                    
+                    originalImage.src = imageUrlToProcess;
+                    
+                    const encodedUrl = encodeURIComponent(imageUrlToProcess);
+                    const apiUrl = `https://api.zenzxz.my.id/api/tools/upscalev2?url=${encodedUrl}&scale=4`;
+                    
+                    const response = await fetch(apiUrl);
+                    
+                    if (!response.ok) {
+                        throw new Error('Gagal memproses gambar. Pastikan URL gambar valid dan dapat diakses.');
+                    }
+                    
+                    const blob = await response.blob();
+                    
+                    if (blob && blob.size > 0) {
+                        enhancedImageUrl = URL.createObjectURL(blob);
+                        enhancedImageBlob = blob;
+                        
+                        successMessage.style.display = 'block';
+                        
+                        enhancedImage.src = enhancedImageUrl;
+                        
+                        resultSection.style.display = 'block';
+                        downloadBtn.disabled = false;
+                        
+                        loading.style.display = 'none';
+                        processBtn.disabled = false;
+                        
+                        resultSection.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        throw new Error('Respons API tidak valid atau gambar kosong.');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showError(error.message);
+                    loading.style.display = 'none';
+                    processBtn.disabled = false;
+                }
+            }
+
+            function downloadImage(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                
+                if (originalFileName) {
+                    const fileNameWithoutExt = originalFileName.lastIndexOf('.') > 0 
+                        ? originalFileName.substring(0, originalFileName.lastIndexOf('.')) 
+                        : originalFileName;
+                    
+                    const fileExt = originalFileName.lastIndexOf('.') > 0 
+                        ? originalFileName.substring(originalFileName.lastIndexOf('.')) 
+                        : '.png';
+                    
+                    a.download = `${fileNameWithoutExt}_gambarditingkatkan_by:HanzXploit${fileExt}`;
+                } else {
+                    a.download = 'gambarditingkatkan_by:HanzXploit.png';
+                }
+                
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            function downloadImageFromUrl(url) {
+                const a = document.createElement('a');
+                a.href = url;
+                
+                if (originalFileName) {
+                    const fileNameWithoutExt = originalFileName.lastIndexOf('.') > 0 
+                        ? originalFileName.substring(0, originalFileName.lastIndexOf('.')) 
+                        : originalFileName;
+                    
+                    const fileExt = originalFileName.lastIndexOf('.') > 0 
+                        ? originalFileName.substring(originalFileName.lastIndexOf('.')) 
+                        : '.png';
+                    
+                    a.download = `${fileNameWithoutExt}_gambarditingkatkan_by:HanzXploit${fileExt}`;
+                } else {
+                    a.download = 'gambarditingkatkan_by:HanzXploit.png';
+                }
+                
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
